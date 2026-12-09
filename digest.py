@@ -6,10 +6,10 @@
 """
 # (紀錄裡的類別, 統計用短名, 段落標題)
 ORDER = [
-    ("緊急", "緊急", "🔴 緊急（已即時通知過）"),
+    ("緊急", "緊急", "🔴 緊急（已即時通知過老師）"),
     ("越界", "越界", "🟠 越界／連續催促"),
-    ("一般事務", "一般事務", "🔵 一般事務（需要老師處理）"),
-    ("常見問題", "常見問題", "⚪ 常見問題（機器人已回覆）"),
+    ("一般事務", "一般事務", "🔵 一般事務"),
+    ("常見問題", "常見問題", "⚪ 常見問題"),
     ("", "未分類", "⚫ 未分類（AI 當時沒有回應）"),
 ]
 MAX_ITEMS_PER_SECTION = 10  # LINE 一則文字訊息最多 5,000 字，太多就只列前 10 則
@@ -25,6 +25,9 @@ def build_digest(messages, since, until, name_of):
         f"{short} {n}" for cat, short, _ in ORDER
         if (n := sum(1 for m in messages if m["category"] == cat))
     )]
+    unanswered = sum(1 for m in messages if not m.get("replied", True))
+    if unanswered:
+        lines.append(f"其中 {unanswered} 則機器人沒有回覆，需要老師親自回")
     for cat, _, label in ORDER:
         items = [m for m in messages if m["category"] == cat]
         if not items:
@@ -32,7 +35,8 @@ def build_digest(messages, since, until, name_of):
         lines.append(f"\n{label}")
         for m in items[:MAX_ITEMS_PER_SECTION]:
             content = m["summary"] or _short(m["text"])
-            lines.append(f"• {m['time']:%m/%d %H:%M} {name_of(m['user_id'])}：{content}")
+            mark = "" if cat == "緊急" else ("（機器人已回覆）" if m.get("replied", True) else "（機器人未回覆）")
+            lines.append(f"• {m['time']:%m/%d %H:%M} {name_of(m['user_id'])}：{content}{mark}")
         if len(items) > MAX_ITEMS_PER_SECTION:
             lines.append(f"…還有 {len(items) - MAX_ITEMS_PER_SECTION} 則，請看試算表「紀錄」")
 

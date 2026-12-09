@@ -196,20 +196,18 @@ def handle_text(event):
 
     category = "越界" if burst else (result["category"] if result else "")
     summary = result["summary"] if result else ""
-    sheets.log_message(when, user_id, text, period, category, summary)
 
     if period == "上班空堂":
-        return  # 老師上班中，機器人不插話
-
-    if burst:
+        message = None  # 老師上班中，機器人不插話
+    elif burst:
         # 只在剛好達到門檻那一則提醒一次，之後同一段時間內不再回，避免一來一往越回越多
-        if count == cfg["burst_count"]:
-            reply(event.reply_token, burst_reply(count, cfg, period))
-        return
+        message = burst_reply(count, cfg, period) if count == cfg["burst_count"] else None
+    else:
+        message = result["reply"] if result else period_reply(period, cfg)
 
-    message = result["reply"] if result else period_reply(period, cfg)
     if message:
-        reply(event.reply_token, message)
+        reply(event.reply_token, message)  # 先回覆（reply token 有時效），再寫紀錄
+    sheets.log_message(when, user_id, text, period, category, summary, replied=bool(message))
 
 
 def handle_emergency(event, cfg, when, period, why, summary):
@@ -224,7 +222,7 @@ def handle_emergency(event, cfg, when, period, why, summary):
         print("[緊急] 5 分鐘內已通知過老師，這次不重複推播", flush=True)
         notified = True
     reply(event.reply_token, emergency_reply(cfg, notified))
-    sheets.log_message(when, user_id, text, period, "緊急", summary)
+    sheets.log_message(when, user_id, text, period, "緊急", summary, replied=True)
 
 
 def classify_command(text):

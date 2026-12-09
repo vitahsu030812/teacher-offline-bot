@@ -132,15 +132,19 @@ def read_log(since, until):
     rows = _open_spreadsheet().worksheet("紀錄").get_all_values()[1:]
     result = []
     for r in rows:
-        r = (list(r) + [""] * 6)[:6]
+        r = (list(r) + [""] * 7)[:7]
         try:
             when = parse_datetime(r[0])
         except ValueError:
             continue
         if since < when <= until:
+            if r[6] in ("是", "否"):
+                replied = r[6] == "是"
+            else:  # 舊紀錄沒有這一欄：上班空堂機器人不回，其他時段當作有回
+                replied = r[3] != "上班空堂"
             result.append({
                 "time": when, "user_id": r[1], "text": r[2],
-                "period": r[3], "category": r[4], "summary": r[5],
+                "period": r[3], "category": r[4], "summary": r[5], "replied": replied,
             })
     return result
 
@@ -170,10 +174,12 @@ def set_last_digest(when):
 
 # ---------- 寫入紀錄 ----------
 
-def log_message(when, user_id, text, period, category="", summary=""):
+def log_message(when, user_id, text, period, category="", summary="", replied=None):
+    """replied：機器人有沒有回覆這則（True／False），每日摘要用來標「已回覆／未回覆」。"""
+    replied_text = "" if replied is None else ("是" if replied else "否")
     try:
         _open_spreadsheet().worksheet("紀錄").append_row(
-            [when.strftime("%Y-%m-%d %H:%M:%S"), user_id, text, period, category, summary],
+            [when.strftime("%Y-%m-%d %H:%M:%S"), user_id, text, period, category, summary, replied_text],
             value_input_option="RAW",
         )
     except Exception as e:
