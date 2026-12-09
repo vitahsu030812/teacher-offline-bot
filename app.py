@@ -271,11 +271,23 @@ def burst_reply(count, cfg, period):
             f"{t}一次就能看完，不用再補傳囉。"
         )
     elif tone == "小酸一下":
-        state = "正在上課，手機不在手上" if in_class else "下班後也是需要休息的人類"
+        state = "正在上課，手機不在手上" if in_class else "下班後也是需要睡覺的人類"
         body = (
-            f"已收到您這段時間的第 {count} 則訊息。{t}{state}，"
+            f"這是您這段時間的第 {count} 則訊息了。{t}{state}，"
             f"訊息不會因為多傳幾次就被提早讀到喔，{later}見！"
         )
+    elif tone == "超酸":
+        if in_class:
+            body = (
+                f"這是您這段時間的第 {count} 則訊息，傳訊速度比{t}點名還快。"
+                f"不過{t}正在上課，手機不會因為被戳很多下就自己回話，下課後見！"
+            )
+        else:
+            body = (
+                f"這是您這段時間的第 {count} 則訊息，打字速度令人佩服。"
+                f"可惜訊息傳越多，上班時間也不會因此提早到來，"
+                f"{t}{later}會一次看完，晚安！"
+            )
     else:  # 正式
         body = (
             f"已收到您這段時間的第 {count} 則訊息，所有訊息都已完整記錄，"
