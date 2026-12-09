@@ -1,0 +1,7 @@
+linebot-env/
+.venv/
+.env
+service_account.json
+ngrok.exe
+__pycache__/
+ai_test_results.csv
