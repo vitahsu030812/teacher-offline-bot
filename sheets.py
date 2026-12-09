@@ -87,6 +87,7 @@ def _load():
         "phone": settings.get("學校緊急電話", ""),
         "teacher_id": settings.get("老師userId", ""),
         "tone": settings.get("語氣等級", "正式"),
+        "teacher_name": settings.get("老師稱呼", "") or "老師",
         "classes": classes,
         "holidays": holidays,
         "faq": faq,

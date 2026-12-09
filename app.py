@@ -247,7 +247,8 @@ def classify_command(text):
 
 def emergency_reply(cfg, notified):
     phone = cfg["phone"] or "學校總機"
-    first = "已收到，系統已立即通知老師。" if notified else "已收到。目前無法即時通知老師，請直接聯絡學校。"
+    t = cfg.get("teacher_name") or "老師"
+    first = f"已收到，系統已立即通知{t}。" if notified else f"已收到。目前無法即時通知{t}，請直接聯絡學校。"
     return (
         f"{first}\n"
         "若有立即危險，請先撥打 119（救護）或 110（警察），"
@@ -261,23 +262,24 @@ def burst_reply(count, cfg, period):
     in_class = period == "上課中"
     later = "下課後" if in_class else f"上班日 {cfg['work_start']:%H:%M} 後"
     tone = cfg.get("tone", "正式")
+    t = cfg.get("teacher_name") or "老師"
 
     if tone == "溫和幽默":
         state = "正在上課中，暫時無法分身" if in_class else "已經進入充電模式"
         body = (
-            f"老師{state}，{later}會滿電上線。您這段時間的 {count} 則訊息都已整理好，"
-            "老師一次就能看完，不用再補傳囉。"
+            f"{t}{state}，{later}會滿電上線。您這段時間的 {count} 則訊息都已整理好，"
+            f"{t}一次就能看完，不用再補傳囉。"
         )
     elif tone == "小酸一下":
         state = "正在上課，手機不在手上" if in_class else "下班後也是需要休息的人類"
         body = (
-            f"已收到您這段時間的第 {count} 則訊息。老師{state}，"
+            f"已收到您這段時間的第 {count} 則訊息。{t}{state}，"
             f"訊息不會因為多傳幾次就被提早讀到喔，{later}見！"
         )
     else:  # 正式
         body = (
             f"已收到您這段時間的第 {count} 則訊息，所有訊息都已完整記錄，"
-            f"老師會在{later}一次看完並回覆，不需要重複傳送。"
+            f"{t}會在{later}一次看完並回覆，不需要重複傳送。"
         )
     return f"{body}\n若有安全緊急狀況，請撥打學校電話：{phone}"
 
@@ -310,15 +312,16 @@ def display_name(user_id):
 
 def period_reply(period, cfg):
     phone = cfg["phone"] or "學校總機"
+    t = cfg.get("teacher_name") or "老師"
     if period == "上課中":
         return (
-            "老師正在上課，下課後會看訊息。\n"
+            f"{t}正在上課，下課後會看訊息。\n"
             f"若有安全緊急狀況，請撥打學校電話：{phone}"
         )
     if period in ("下班", "假日"):
         return (
-            "您好，現在是老師的非上班時間，您的訊息已完整記錄，"
-            f"老師會在上班日 {cfg['work_start']:%H:%M} 後回覆。\n"
+            f"您好，現在是{t}的非上班時間，您的訊息已完整記錄，"
+            f"{t}會在上班日 {cfg['work_start']:%H:%M} 後回覆。\n"
             f"若有安全緊急狀況，請撥打學校電話：{phone}"
         )
     return None  # 上班空堂：機器人不插話，讓老師自己回
@@ -352,7 +355,7 @@ def test_command(text):
         f"緊急關鍵字 {len(cfg['emergency_keywords'])} 個\n"
         f"老師userId：{teacher}\n"
         f"連續訊息門檻：{cfg['burst_minutes']} 分鐘內 {cfg['burst_count']} 則\n"
-        f"語氣等級：{cfg['tone']}\n\n"
+        f"語氣等級：{cfg['tone']}、老師稱呼：{cfg['teacher_name']}\n\n"
         f"家長會收到：\n{preview}"
     )
 
