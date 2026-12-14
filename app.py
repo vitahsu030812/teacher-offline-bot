@@ -268,13 +268,13 @@ def burst_reply(count, cfg, period):
         state = "正在上課中，暫時無法分身" if in_class else "已經進入充電模式"
         body = (
             f"{t}{state}，{later}會滿電上線。您這段時間的 {count} 則訊息都已整理好，"
-            f"{t}一次就能看完，不用再補傳囉。"
+            f"{t}一次就能看完，不用再補傳囉。相信您下班後也想好好休息，老師也一樣～"
         )
     elif tone == "小酸一下":
         state = "正在上課，手機不在手上" if in_class else "下班後也是需要睡覺的人類"
         body = (
             f"這是您這段時間的第 {count} 則訊息了。{t}{state}，"
-            f"訊息不會因為多傳幾次就被提早讀到喔，{later}見！"
+            f"就像您下班後也不想一直收到主管的「在嗎？」一樣。訊息不會因為多傳幾次就被提早讀到喔，{later}見！"
         )
     elif tone == "超酸":
         if in_class:
@@ -285,7 +285,7 @@ def burst_reply(count, cfg, period):
         else:
             body = (
                 f"這是您這段時間的第 {count} 則訊息，打字速度令人佩服。"
-                f"可惜訊息傳越多，上班時間也不會因此提早到來，"
+                f"想像一下您下班後，主管也這樣連環傳訊息給您——己所不欲，勿施於人。"
                 f"{t}{later}會一次看完，晚安！"
             )
     else:  # 正式
